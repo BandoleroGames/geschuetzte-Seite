@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Geschützte Seite</title>
+  <style>
+    :root{
+      --bg:#0f1115; --fg:#e5e7eb; --muted:#9aa3b2; --card:#151923; --accent:#7c3aed; --ok:#10b981; --err:#ef4444;
+    }
+    *{box-sizing:border-box}
+    body{margin:0; background:linear-gradient(180deg,#0e1014,#0b0d12 60%,#090b10); color:var(--fg); font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Ubuntu,"Helvetica Neue",Arial,sans-serif; min-height:100svh; display:grid; place-items:center;}
+    .wrap{width:min(900px,92vw); margin:6vh auto;}
+    .card{background:var(--card); border:1px solid #1f2430; border-radius:20px; padding:28px; box-shadow:0 20px 60px rgba(0,0,0,.45)}
+    h1{margin:0 0 6px; font-size:clamp(22px,3.4vw,30px); letter-spacing:.2px}
+    p.muted{color:var(--muted); margin:.25rem 0 1.25rem}
+    form{display:flex; gap:12px; align-items:center;}
+    input[type="password"], input[type="text"]{flex:1; padding:14px 16px; background:#0d1017; color:var(--fg); border:1px solid #262b36; border-radius:12px; outline:none}
+    input::placeholder{color:#778198}
+    button{padding:13px 18px; border-radius:12px; border:1px solid #4b5566; background:var(--accent); color:#fff; font-weight:600; cursor:pointer}
+    button:hover{filter:brightness(1.08)}
+    .hint{margin-top:10px; font-size:14px; color:var(--muted)}
+    .err{color:var(--err); margin-top:8px; display:none}
+    .ok{color:var(--ok); margin-top:8px; display:none}
+    .reveal{margin-top:22px; display:none}
+    .reveal .content{padding:16px; border:1px solid #253043; border-radius:14px; background:#0e121a}
+    .reveal h2{margin:0 0 6px; font-size:clamp(18px,3vw,22px)}
+    .reveal p{margin:.25rem 0 .75rem; color:var(--muted)}
+    .imgbox{overflow:hidden; border-radius:14px; border:1px solid #253043}
+    .imgbox img{display:block; width:100%; height:auto}
+    .footer{margin-top:14px; font-size:12px; color:#798297}
+    code{background:#0b0e14; border:1px solid #242a37; padding:2px 6px; border-radius:6px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" id="gate">
+      <h1>Geschützte Datei</h1>
+      <p class="muted">Bitte Passwort eingeben, um den Inhalt anzuzeigen.</p>
+      <form id="pwform">
+        <input type="password" id="pw" placeholder="Passwort" autocomplete="current-password" />
+        <button type="submit">Öffnen</button>
+      </form>
+      <div class="hint">Tipp: Du kannst den QR‑Code hierher verlinken. Passe unten im Code das Passwort und den Zielinhalt an.</div>
+      <div id="err" class="err">Falsches Passwort.</div>
+      <div id="ok" class="ok">Passwort korrekt – Inhalt wird angezeigt.</div>
+
+      <div class="reveal" id="reveal">
+        <div class="content">
+          <h2>Vertraulicher Inhalt</h2>
+          <p>Nur sichtbar nach korrektem Passwort. Ersetze das Bild/den Link nach Bedarf.</p>
+          <!-- Beispiel: eingebettetes Bild -->
+          <div class="imgbox"><img id="payloadImg" src="payload-sample.jpg" alt="Geheimer Hinweis" loading="lazy"></div>
+          <!-- Beispiel: downloadbarer Link
+          <p><a href="geheime-datei.zip" download>Geheime Datei herunterladen</a></p> -->
+        </div>
+        <div class="footer">Hinweis: Dieser Schutz ist clientseitig. Für echte Sicherheit serverseitige Authentifizierung nutzen.</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <details>
+        <summary>🔧 Anleitung & Anpassung</summary>
+        <p class="muted">1) Ersetze im Skript das konstante Passwort <code>PASSWORD_PLAIN</code>.<br>2) Tausche das Bild <code>payload-sample.jpg</code> gegen deine Datei oder passe den Link an.<br>3) Lade alles (diese HTML + Dateien) gemeinsam auf deinen Webspace.</p>
+      </details>
+    </div>
+  </div>
+
+  <script>
+    // *** EINFACHER SCHUTZ (clientseitig). Passwort hier anpassen. ***
+    const PASSWORD_PLAIN = "Jaguar"; // <- ändern
+
+    const form = document.getElementById("pwform");
+    const pwInput = document.getElementById("pw");
+    const err = document.getElementById("err");
+    const ok = document.getElementById("ok");
+    const reveal = document.getElementById("reveal");
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = pwInput.value.trim();
+      if (!val) return;
+      if (val === PASSWORD_PLAIN) {
+        err.style.display = "none";
+        ok.style.display = "block";
+        reveal.style.display = "block";
+        // Optional: Scroll zum Inhalt
+        reveal.scrollIntoView({behavior:"smooth", block:"start"});
+      } else {
+        ok.style.display = "none";
+        err.style.display = "block";
+        reveal.style.display = "none";
+      }
+    });
+  </script>
+</body>
+</html>
